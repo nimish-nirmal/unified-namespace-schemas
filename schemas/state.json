@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/your-org/unified-namespace-schemas/main/schemas/state.json",
+  "title": "UNSStatePayload",
+  "description": "Standardized schema for UNS asset operational state transitions",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "asset_id",
+    "current_state",
+    "previous_state",
+    "transition_trigger"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of state transition"
+    },
+    "asset_id": {
+      "type": "string",
+      "description": "Unique asset identifier"
+    },
+    "current_state": {
+      "type": "string",
+      "enum": ["STOPPED", "STARTING", "RUNNING", "FAULT", "MAINTENANCE"],
+      "description": "Current operational state of the asset"
+    },
+    "previous_state": {
+      "type": "string",
+      "enum": ["STOPPED", "STARTING", "RUNNING", "FAULT", "MAINTENANCE"],
+      "description": "Previous operational state before transition"
+    },
+    "transition_trigger": {
+      "type": "string",
+      "description": "Reason or trigger for the state transition (e.g., normal_start, fault_detected, maintenance_mode)"
+    },
+    "fault_code": {
+      "type": "string",
+      "description": "Optional fault code if transitioning to FAULT state"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional transition metadata",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

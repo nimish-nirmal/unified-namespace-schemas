@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  # EMQX MQTT Broker
+  emqx:
+    image: emqx:5.6.0
+    container_name: uns-emqx
+    restart: unless-stopped
+    ports:
+      - "1883:1883"    # MQTT TCP
+      - "8083:8083"    # MQTT WebSocket
+      - "8084:8084"    # MQTT WSS
+      - "18083:18083"  # Dashboard (admin/admin)
+    environment:
+      EMQX_DASHBOARD__DEFAULT_USERNAME: "admin"
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: "admin"
+      EMQX_ALLOW_ANONYMOUS: "true"
+      EMQX_LISTENERS__TCP__DEFAULT__BIND: "0.0.0.0:1883"
+    volumes:
+      - emqx-data:/opt/emqx/data
+      - emqx-log:/opt/emqx/log
+    healthcheck:
+      test: ["CMD", "emqx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # UNS Telemetry Simulator Engine
+  uns-simulator:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: uns-simulator
+    restart: unless-stopped
+    depends_on:
+      emqx:
+        condition: service_healthy
+    ports:
+      - "8000:8000"    # REST API
+    environment:
+      MQTT_HOST: "emqx"
+      MQTT_PORT: "1883"
+      MQTT_USER: ""
+      MQTT_PASSWORD: ""
+      MQTT_QOS: "1"
+      API_HOST: "0.0.0.0"
+      API_PORT: "8000"
+      LOG_LEVEL: "INFO"
+    volumes:
+      - ../config:/app/config
+      - ../schemas:/app/schemas
+    # Override command if needed:
+    # command: python -m src.main
+
+volumes:
+  emqx-data:
+  emqx-log:

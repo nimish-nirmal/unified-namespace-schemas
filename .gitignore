@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Docker
+docker/data/
+docker/volumes/
+
+# Config overrides (local)
+config/*.local.yaml
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# MQTT persistence
+*.db
+*.db-journal
+
+# Agents
+.agents

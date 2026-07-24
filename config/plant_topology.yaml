@@ -1,0 +1,293 @@
+version: "1.0"
+# The enterprise name is used as the default topic prefix.
+# Override with the TOPIC_PREFIX environment variable for production
+# (e.g., TOPIC_PREFIX=UnifiedNamespace).
+enterprise: Plant
+site: Plant-01
+
+areas:
+  ###############################################
+  # Area 1: Utilities - Facility Infrastructure
+  ###############################################
+  - name: Utilities
+    description: "Facility water, steam, compressed air, and power infrastructure"
+    lines:
+      # ── Cooling Water System ────────────────────────────────────
+      - name: CoolingSystem
+        cells:
+          - name: PumpStation-A
+            assets:
+              - id: PUMP-101
+                name: "Primary Cooling Water Pump 1"
+                type: CentrifugalPump
+                profile: centrifugal_pump_high_flow
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "Grundfos"
+                  model: "CR45-4"
+                  location: "Building A - Bay 2"
+              - id: PUMP-102
+                name: "Secondary Cooling Water Pump 2"
+                type: CentrifugalPump
+                profile: centrifugal_pump_high_flow
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "Grundfos"
+                  model: "CR45-4"
+                  location: "Building A - Bay 2"
+          - name: PumpStation-B
+            assets:
+              - id: PUMP-201
+                name: "Backup Cooling Tower Pump"
+                type: CentrifugalPump
+                profile: centrifugal_pump_low_flow
+                publish_interval_ms: 2000
+                metadata:
+                  manufacturer: "Sulzer"
+                  model: "XFP-80C"
+                  location: "Cooling Tower - Level 1"
+
+      # ── Compressed Air System ──────────────────────────────────
+      - name: CompressedAir
+        cells:
+          - name: CompressorHall
+            assets:
+              - id: COMP-001
+                name: "Main Screw Compressor 1"
+                type: ScrewCompressor
+                profile: rotary_screw_compressor
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "Atlas Copco"
+                  model: "GA-160VSD"
+                  location: "Building C - Compressor Room"
+              - id: COMP-002
+                name: "Main Screw Compressor 2"
+                type: ScrewCompressor
+                profile: rotary_screw_compressor
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "Atlas Copco"
+                  model: "GA-160VSD"
+                  location: "Building C - Compressor Room"
+              - id: DRYER-001
+                name: "Refrigerated Air Dryer"
+                type: AirDryer
+                profile: refrigerated_air_dryer
+                publish_interval_ms: 1500
+                metadata:
+                  manufacturer: "SMC"
+                  model: "IDFA-80E"
+                  location: "Building C - Dryer Section"
+
+      # ── Steam System ───────────────────────────────────────────
+      - name: SteamSystem
+        cells:
+          - name: BoilerHouse
+            assets:
+              - id: BLR-001
+                name: "High Pressure Steam Boiler 1"
+                type: SteamBoiler
+                profile: high_pressure_boiler
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "Cleaver-Brooks"
+                  model: "CB-800-300"
+                  location: "Boiler House - Unit 1"
+              - id: BLR-002
+                name: "High Pressure Steam Boiler 2"
+                type: SteamBoiler
+                profile: high_pressure_boiler
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "Cleaver-Brooks"
+                  model: "CB-800-300"
+                  location: "Boiler House - Unit 2"
+
+  ###############################################
+  # Area 2: Packaging - Bottling & Packaging Lines
+  ###############################################
+  - name: Packaging
+    description: "High-speed bottling, labeling, and packaging lines"
+    lines:
+      # ── Bottling Line 1 ────────────────────────────────────────
+      - name: BottlingLine-1
+        cells:
+          - name: FillingCell
+            assets:
+              - id: FILLER-01
+                name: "Rotary Liquid Filler"
+                type: RotaryFiller
+                profile: high_speed_filler
+                publish_interval_ms: 500
+                metadata:
+                  manufacturer: "Krones"
+                  model: "Isobaric-200"
+                  location: "Building B - Line 1"
+          - name: LabelingCell
+            assets:
+              - id: LABEL-01
+                name: "High-Speed Labeling Machine"
+                type: Labeler
+                profile: high_speed_labeler
+                publish_interval_ms: 800
+                metadata:
+                  manufacturer: "Krones"
+                  model: "Autocol-500"
+                  location: "Building B - Line 1"
+          - name: CappingCell
+            assets:
+              - id: CAPPER-01
+                name: "Rotary Capping Machine"
+                type: Capper
+                profile: rotary_capper
+                publish_interval_ms: 800
+                metadata:
+                  manufacturer: "KHS"
+                  model: "Innofill-DRC"
+                  location: "Building B - Line 1"
+
+      # ── Bottling Line 2 ────────────────────────────────────────
+      - name: BottlingLine-2
+        cells:
+          - name: FillingCell
+            assets:
+              - id: FILLER-02
+                name: "Linear Liquid Filler"
+                type: LinearFiller
+                profile: linear_filler
+                publish_interval_ms: 600
+                metadata:
+                  manufacturer: "CFT"
+                  model: "Velocitea-100"
+                  location: "Building B - Line 2"
+          - name: CartoningCell
+            assets:
+              - id: CARTON-01
+                name: "Horizontal Cartoning Machine"
+                type: Cartoner
+                profile: horizontal_cartoner
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "Iman Pack"
+                  model: "Flowpac-300"
+                  location: "Building B - Line 2"
+
+  ###############################################
+  # Area 3: Assembly - Manufacturing & Assembly
+  ###############################################
+  - name: Assembly
+    description: "Automated assembly lines and robotic workcells"
+    lines:
+      # ── Assembly Line 1 ────────────────────────────────────────
+      - name: AssemblyLine-1
+        cells:
+          - name: RoboticCell
+            assets:
+              - id: ROBOT-01
+                name: "6-Axis Robotic Arm 1"
+                type: IndustrialRobot
+                profile: six_axis_robot
+                publish_interval_ms: 500
+                metadata:
+                  manufacturer: "Fanuc"
+                  model: "R-2000iC/165F"
+                  location: "Building D - Cell A1"
+              - id: ROBOT-02
+                name: "6-Axis Robotic Arm 2"
+                type: IndustrialRobot
+                profile: six_axis_robot
+                publish_interval_ms: 500
+                metadata:
+                  manufacturer: "Fanuc"
+                  model: "R-2000iC/165F"
+                  location: "Building D - Cell A1"
+          - name: WeldingCell
+            assets:
+              - id: WELD-001
+                name: "Laser Welding Station"
+                type: LaserWelder
+                profile: laser_welder
+                publish_interval_ms: 700
+                metadata:
+                  manufacturer: "Trumpf"
+                  model: "TruLaser-5000"
+                  location: "Building D - Cell B1"
+
+      # ── Assembly Line 2 ────────────────────────────────────────
+      - name: AssemblyLine-2
+        cells:
+          - name: ConveyorCell
+            assets:
+              - id: CONV-001
+                name: "Main Assembly Conveyor"
+                type: BeltConveyor
+                profile: belt_conveyor
+                publish_interval_ms: 2000
+                metadata:
+                  manufacturer: "FlexLink"
+                  model: "X85P"
+                  location: "Building D - Line 2"
+              - id: CONV-002
+                name: "Elevator Conveyor"
+                type: BeltConveyor
+                profile: belt_conveyor
+                publish_interval_ms: 2000
+                metadata:
+                  manufacturer: "FlexLink"
+                  model: "X85P-Vertical"
+                  location: "Building D - Line 2"
+          - name: InspectionCell
+            assets:
+              - id: VISION-01
+                name: "Machine Vision Inspection System"
+                type: VisionSystem
+                profile: machine_vision
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "Cognex"
+                  model: "In-Sight-8405"
+                  location: "Building D - Inspection Station"
+
+  ###############################################
+  # Area 4: Warehouse - Logistics & Storage
+  ###############################################
+  - name: Warehouse
+    description: "Automated storage, retrieval, and logistics systems"
+    lines:
+      - name: ASRS
+        cells:
+          - name: StorageAisle-1
+            assets:
+              - id: ASRS-001
+                name: "Automated Stacker Crane 1"
+                type: StackerCrane
+                profile: automated_stacker
+                publish_interval_ms: 1500
+                metadata:
+                  manufacturer: "Dematic"
+                  model: "Multishuttle-200"
+                  location: "Warehouse - Aisle 1"
+              - id: ASRS-002
+                name: "Automated Stacker Crane 2"
+                type: StackerCrane
+                profile: automated_stacker
+                publish_interval_ms: 1500
+                metadata:
+                  manufacturer: "Dematic"
+                  model: "Multishuttle-200"
+                  location: "Warehouse - Aisle 2"
+
+      - name: Shipping
+        cells:
+          - name: Dock-1
+            assets:
+              - id: STRETCH-01
+                name: "Automatic Pallet Wrapper"
+                type: PalletWrapper
+                profile: pallet_wrapper
+                publish_interval_ms: 2000
+                metadata:
+                  manufacturer: "Robopac"
+                  model: "Rotoplat-200"
+                  location: "Shipping Dock - Station 1"

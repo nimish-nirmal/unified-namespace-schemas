@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/your-org/unified-namespace-schemas/main/schemas/alert.json",
+  "title": "UNSAlertPayload",
+  "description": "Standardized schema for UNS asset alert and incident notification payloads",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "asset_id",
+    "severity",
+    "alarm_code",
+    "message"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of alert generation"
+    },
+    "asset_id": {
+      "type": "string",
+      "description": "Unique asset identifier that generated the alert"
+    },
+    "severity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Alert severity level (1 = informational, 5 = critical)"
+    },
+    "alarm_code": {
+      "type": "string",
+      "description": "Machine-readable alarm or fault code (e.g., OVERHEAT_001, BEARING_WEAR_002)"
+    },
+    "message": {
+      "type": "string",
+      "description": "Human-readable alert description"
+    },
+    "threshold_upper": {
+      "type": "number",
+      "description": "Upper threshold value that triggered the alert, if applicable"
+    },
+    "threshold_lower": {
+      "type": "number",
+      "description": "Lower threshold value that triggered the alert, if applicable"
+    },
+    "current_value": {
+      "type": "number",
+      "description": "Current sensor value at time of alert, if applicable"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional alert metadata",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

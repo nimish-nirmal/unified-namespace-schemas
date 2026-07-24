@@ -1,0 +1,249 @@
+# ═══════════════════════════════════════════════════════════════════
+# UNS Telemetry Simulator — CI Test Workflow
+# ═══════════════════════════════════════════════════════════════════
+
+name: UNS Simulator CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  PYTHON_VERSION: "3.12"
+  MQTT_HOST: "localhost"
+  MQTT_PORT: "1883"
+  MQTT_CLIENT_ID: "uns-simulator-ci"
+  LOG_LEVEL: "WARNING"
+
+jobs:
+  lint-and-type-check:
+    name: Lint and Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install flake8 mypy bandit
+
+      - name: Lint (fatal errors only)
+        run: |
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Type check (continue on error)
+        continue-on-error: true
+        run: |
+          mypy --ignore-missing-imports --check-untyped-defs src/
+
+      - name: Security audit (high severity)
+        run: |
+          bandit -r src/ -x tests,__pycache__ -ll
+
+  schema-validate:
+    name: JSON Schema Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate schemas compile correctly
+        run: |
+          python3 -c "
+          import json, os
+          from jsonschema import Draft202012Validator
+          schemas_dir = 'schemas'
+          for fname in ['asset.json', 'state.json', 'edge.json', 'alert.json']:
+              path = os.path.join(schemas_dir, fname)
+              with open(path) as f:
+                  schema = json.load(f)
+              Draft202012Validator.check_schema(schema)
+              print(f'OK: {fname}')
+          print('All schemas valid')
+          "
+
+  unit-tests:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    needs: [lint-and-type-check, schema-validate]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio pytest-cov
+
+      - name: Run unit tests
+        run: |
+          python -m pytest tests/ -v --cov=src --cov-report=term-missing --cov-report=html --junitxml=test-results.xml
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4.6.2
+        if: always()
+        with:
+          name: coverage-report
+          path: htmlcov/
+          retention-days: 7
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4.6.2
+        if: always()
+        with:
+          name: test-results
+          path: test-results.xml
+          retention-days: 7
+
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: [lint-and-type-check, schema-validate]
+    services:
+      mosquitto:
+        image: eclipse-mosquitto:latest
+        ports:
+          - 1883:1883
+        options: >-
+          --health-cmd "mosquitto_pub -h 127.0.0.1 -t healthcheck -m ok"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 10s
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio pytest-cov paho-mqtt
+
+      - name: Wait for Mosquitto
+        run: |
+          for i in $(seq 1 10); do
+            if mosquitto_sub -t 'SYS/#' -C 1 -W 2 2>/dev/null; then
+              echo "Mosquitto ready"
+              break
+            fi
+            echo "Waiting... ($i/10)"
+            sleep 2
+          done
+
+      - name: Run integration tests
+        run: |
+          if [ -f tests/test_integration.py ]; then
+            python -m pytest tests/test_integration.py -v --junitxml=integration-results.xml
+          else
+            echo "No integration tests yet — skipping"
+          fi
+
+      - name: Upload integration results
+        uses: actions/upload-artifact@v4.6.2
+        if: always()
+        with:
+          name: integration-results
+          path: integration-results.xml
+          retention-days: 7
+
+  build-verify:
+    name: Build Verification
+    runs-on: ubuntu-latest
+    needs: [unit-tests]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verify Python compilation
+        run: |
+          python3 -c "
+          import py_compile, glob, os
+          errors = []
+          for pyfile in glob.glob('src/**/*.py', recursive=True):
+              try:
+                  py_compile.compile(pyfile, doraise=True)
+                  print(f'OK: {pyfile}')
+              except py_compile.PyCompileError as e:
+                  errors.append(str(e))
+                  print(f'FAIL: {pyfile}')
+          if errors:
+              exit(1)
+          else:
+              print('All Python files compile successfully')
+          "
+
+      - name: Verify YAML configs
+        run: |
+          python3 -c "
+          import yaml
+          for f in ['config/plant_topology.yaml', 'config/physics_profiles.yaml']:
+              with open(f) as fh:
+                  data = yaml.safe_load(fh)
+              count = sum(
+                  1 for area in data.get('areas', data.get('profiles', {}).values())
+                  for _ in area.get('lines',
+                      area.get('sensors', [area]) if isinstance(area, dict) else [])
+              ) if 'areas' in data else len(data.get('profiles', {}))
+              print(f'OK: {f} (loaded)')
+          print('All YAML configs valid')
+          "
+
+  summary:
+    name: CI Summary
+    runs-on: ubuntu-latest
+    needs: [lint-and-type-check, schema-validate, unit-tests, integration-tests, build-verify]
+    if: always()
+    steps:
+      - name: Check results
+        run: |
+          echo "Lint & Type:     ${{ needs.lint-and-type-check.result }}"
+          echo "Schema Validate: ${{ needs.schema-validate.result }}"
+          echo "Unit Tests:      ${{ needs.unit-tests.result }}"
+          echo "Integration:     ${{ needs.integration-tests.result }}"
+          echo "Build Verify:    ${{ needs.build-verify.result }}"
+          if [ "${{ needs.lint-and-type-check.result }}" = "success" ] && \
+             [ "${{ needs.schema-validate.result }}" = "success" ] && \
+             [ "${{ needs.unit-tests.result }}" = "success" ] && \
+             [ "${{ needs.integration-tests.result }}" = "success" ] && \
+             [ "${{ needs.build-verify.result }}" = "success" ]; then
+            echo "All checks passed ✓"
+          else
+            echo "Some checks failed"
+            exit 1
+          fi

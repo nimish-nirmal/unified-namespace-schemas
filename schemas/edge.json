@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/your-org/unified-namespace-schemas/main/schemas/edge.json",
+  "title": "UNSEdgeTelemetryPayload",
+  "description": "Standardized schema for high-frequency UNS edge telemetry sensor data",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "name",
+    "value",
+    "unit",
+    "quality"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of measurement"
+    },
+    "name": {
+      "type": "string",
+      "description": "Sensor name (e.g., temperature, vibration, pressure)"
+    },
+    "value": {
+      "type": "number",
+      "description": "Calculated numerical value"
+    },
+    "unit": {
+      "type": "string",
+      "description": "Engineering unit of measurement"
+    },
+    "quality": {
+      "type": "string",
+      "enum": ["GOOD", "UNCERTAIN", "BAD"],
+      "default": "GOOD",
+      "description": "OPC UA-style data quality flag"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "asset_id": { "type": "string" },
+        "sensor_id": { "type": "string" },
+        "fault_active": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

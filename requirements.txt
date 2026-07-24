@@ -1,0 +1,19 @@
+# UNS Telemetry Simulator - Python Dependencies
+# Python 3.11+ required
+
+# MQTT client
+paho-mqtt>=2.0.0,<3.0.0
+
+# JSON Schema validation
+jsonschema>=4.20.0,<5.0.0
+
+# YAML configuration parsing
+PyYAML>=6.0,<7.0
+
+# FastAPI REST API
+fastapi>=0.109.0,<1.0.0
+uvicorn[standard]>=0.27.0,<1.0.0
+pydantic>=2.5.0,<3.0.0
+
+# Environment variable loading from .env files
+python-dotenv>=1.0.0

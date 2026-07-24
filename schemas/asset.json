@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/your-org/unified-namespace-schemas/main/schemas/asset.json",
+  "title": "UNSAssetBirthCertificate",
+  "description": "Standardized schema for UNS asset birth certificate payloads",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "asset_id",
+    "name",
+    "asset_type",
+    "manufacturer",
+    "model",
+    "location"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of asset registration"
+    },
+    "asset_id": {
+      "type": "string",
+      "description": "Unique asset identifier within the enterprise"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable asset name"
+    },
+    "asset_type": {
+      "type": "string",
+      "description": "Asset type classification (e.g., CentrifugalPump, RotaryFiller)"
+    },
+    "manufacturer": {
+      "type": "string",
+      "description": "Original equipment manufacturer name"
+    },
+    "model": {
+      "type": "string",
+      "description": "Manufacturer model number"
+    },
+    "location": {
+      "type": "string",
+      "description": "Physical location within the plant"
+    },
+    "profile": {
+      "type": "string",
+      "description": "Physics simulation profile key"
+    },
+    "publish_interval_ms": {
+      "type": "integer",
+      "minimum": 100,
+      "description": "Telemetry publish interval in milliseconds"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional asset-specific metadata",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

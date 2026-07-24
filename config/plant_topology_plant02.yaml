@@ -1,0 +1,81 @@
+version: "1.0"
+enterprise: Plant
+site: Plant-02
+
+areas:
+  - name: Utilities
+    description: "Facility water, steam, and power infrastructure for Plant-02"
+    lines:
+      - name: CoolingSystem
+        cells:
+          - name: PumpStation-A
+            assets:
+              - id: PUMP-201
+                name: "Primary Cooling Water Pump 1 - Plant-02"
+                type: CentrifugalPump
+                profile: centrifugal_pump_high_flow
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "Grundfos"
+                  model: "CR45-4"
+                  location: "Building A - Bay 2"
+              - id: PUMP-202
+                name: "Secondary Cooling Water Pump 2 - Plant-02"
+                type: CentrifugalPump
+                profile: centrifugal_pump_high_flow
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "Grundfos"
+                  model: "CR45-4"
+                  location: "Building A - Bay 2"
+
+  - name: Packaging
+    description: "High-speed bottling and packaging lines for Plant-02"
+    lines:
+      - name: BottlingLine-1
+        cells:
+          - name: FillingCell
+            assets:
+              - id: FILLER-201
+                name: "Rotary Liquid Filler - Plant-02"
+                type: RotaryFiller
+                profile: high_speed_filler
+                publish_interval_ms: 500
+                metadata:
+                  manufacturer: "Krones"
+                  model: "Isobaric-200"
+                  location: "Building B - Line 1"
+
+  - name: Assembly
+    description: "Assembly operations for Plant-02"
+    lines:
+      - name: AssemblyLine-1
+        cells:
+          - name: RoboticCell
+            assets:
+              - id: ROBOT-201
+                name: "6-Axis Industrial Robot - Plant-02"
+                type: SixAxisRobot
+                profile: six_axis_robot
+                publish_interval_ms: 1000
+                metadata:
+                  manufacturer: "ABB"
+                  model: "IRB-2600"
+                  location: "Building C - Cell 1"
+
+  - name: Warehouse
+    description: "Automated storage and retrieval for Plant-02"
+    lines:
+      - name: ASRS-1
+        cells:
+          - name: StorageAisle-1
+            assets:
+              - id: ASRS-201
+                name: "Automated Storage Retrieval System - Plant-02"
+                type: ASRS
+                profile: asrs_system
+                publish_interval_ms: 2000
+                metadata:
+                  manufacturer: "Dematic"
+                  model: "Multishuttle"
+                  location: "Building D - Aisle 1"

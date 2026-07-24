@@ -1,0 +1,495 @@
+profiles:
+  # ═══════════════════════════════════════════════════════════════
+  # UTILITIES - Cooling Water Pumps
+  # ═══════════════════════════════════════════════════════════════
+  centrifugal_pump_high_flow:
+    description: "High-flow cooling water pump simulation profile"
+    baseline:
+      rpm: 1750
+      flow_rate_m3h: 45.0
+      ambient_temp_c: 22.0
+    operating_limits:
+      max_rpm: 2200
+      max_temp_c: 85.0
+      warning_temp_c: 75.0
+      max_vibration_mms: 10.0
+      warning_vibration_mms: 4.5
+    thermal:
+      heat_buildup_rate: 0.05
+      cool_down_rate: 0.02
+      target_operating_temp_c: 62.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.15
+      - name: vibration
+        unit: "mm/s"
+        noise_std_dev: 0.05
+      - name: pressure
+        unit: "bar"
+        baseline: 6.2
+        noise_std_dev: 0.08
+
+  centrifugal_pump_low_flow:
+    description: "Low-flow backup cooling tower pump simulation profile"
+    baseline:
+      rpm: 1200
+      flow_rate_m3h: 15.0
+      ambient_temp_c: 25.0
+    operating_limits:
+      max_rpm: 1800
+      max_temp_c: 80.0
+      warning_temp_c: 70.0
+      max_vibration_mms: 8.0
+      warning_vibration_mms: 3.5
+    thermal:
+      heat_buildup_rate: 0.04
+      cool_down_rate: 0.025
+      target_operating_temp_c: 55.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.12
+      - name: vibration
+        unit: "mm/s"
+        noise_std_dev: 0.04
+      - name: pressure
+        unit: "bar"
+        baseline: 4.0
+        noise_std_dev: 0.06
+
+  # ═══════════════════════════════════════════════════════════════
+  # UTILITIES - Compressed Air
+  # ═══════════════════════════════════════════════════════════════
+  rotary_screw_compressor:
+    description: "Rotary screw air compressor simulation profile"
+    baseline:
+      rpm: 2980
+      discharge_pressure_bar: 7.5
+      ambient_temp_c: 25.0
+    operating_limits:
+      max_rpm: 3600
+      max_temp_c: 95.0
+      warning_temp_c: 85.0
+      max_vibration_mms: 7.0
+      warning_vibration_mms: 3.0
+    thermal:
+      heat_buildup_rate: 0.06
+      cool_down_rate: 0.03
+      target_operating_temp_c: 75.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.2
+      - name: vibration
+        unit: "mm/s"
+        noise_std_dev: 0.06
+      - name: discharge_pressure
+        unit: "bar"
+        baseline: 7.5
+        noise_std_dev: 0.05
+      - name: air_flow
+        unit: "m³/min"
+        baseline: 28.0
+        noise_std_dev: 0.3
+
+  refrigerated_air_dryer:
+    description: "Refrigerated compressed air dryer simulation profile"
+    baseline:
+      inlet_temp_c: 40.0
+      outlet_temp_c: 3.0
+      ambient_temp_c: 25.0
+    operating_limits:
+      max_temp_c: 60.0
+      warning_temp_c: 50.0
+      max_pressure_bar: 16.0
+    thermal:
+      heat_buildup_rate: 0.03
+      cool_down_rate: 0.04
+      target_operating_temp_c: 35.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.1
+      - name: dew_point
+        unit: "°C"
+        baseline: -20.0
+        noise_std_dev: 0.3
+      - name: pressure_drop
+        unit: "bar"
+        baseline: 0.3
+        noise_std_dev: 0.02
+
+  # ═══════════════════════════════════════════════════════════════
+  # UTILITIES - Steam Boilers
+  # ═══════════════════════════════════════════════════════════════
+  high_pressure_boiler:
+    description: "High pressure steam boiler simulation profile"
+    baseline:
+      steam_pressure_bar: 10.0
+      steam_temp_c: 185.0
+      feedwater_temp_c: 85.0
+    operating_limits:
+      max_steam_pressure_bar: 12.5
+      max_temp_c: 200.0
+      warning_temp_c: 190.0
+      max_vibration_mms: 5.0
+      warning_vibration_mms: 2.5
+    thermal:
+      heat_buildup_rate: 0.08
+      cool_down_rate: 0.01
+      target_operating_temp_c: 185.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.3
+      - name: steam_pressure
+        unit: "bar"
+        baseline: 10.0
+        noise_std_dev: 0.1
+      - name: water_level
+        unit: "%"
+        baseline: 50.0
+        noise_std_dev: 0.5
+      - name: vibration
+        unit: "mm/s"
+        noise_std_dev: 0.03
+
+  # ═══════════════════════════════════════════════════════════════
+  # PACKAGING - Filling & Labeling
+  # ═══════════════════════════════════════════════════════════════
+  high_speed_filler:
+    description: "Rotary liquid filling machine simulation profile"
+    baseline:
+      rpm: 1200
+      units_per_min: 450
+      ambient_temp_c: 20.0
+    operating_limits:
+      max_rpm: 1500
+      max_temp_c: 70.0
+      warning_temp_c: 60.0
+      max_vibration_mms: 6.0
+      warning_vibration_mms: 2.8
+    thermal:
+      heat_buildup_rate: 0.08
+      cool_down_rate: 0.03
+      target_operating_temp_c: 52.0
+    sensors:
+      - name: fill_pressure
+        unit: "bar"
+        baseline: 3.5
+        noise_std_dev: 0.02
+      - name: speed
+        unit: "RPM"
+        noise_std_dev: 2.0
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.1
+
+  linear_filler:
+    description: "Linear liquid filling machine simulation profile"
+    baseline:
+      cycles_per_min: 120
+      units_per_min: 240
+      ambient_temp_c: 20.0
+    operating_limits:
+      max_cycles_per_min: 150
+      max_temp_c: 65.0
+      warning_temp_c: 55.0
+      max_vibration_mms: 5.0
+      warning_vibration_mms: 2.0
+    thermal:
+      heat_buildup_rate: 0.06
+      cool_down_rate: 0.03
+      target_operating_temp_c: 45.0
+    sensors:
+      - name: fill_pressure
+        unit: "bar"
+        baseline: 2.8
+        noise_std_dev: 0.03
+      - name: speed
+        unit: "CPM"
+        noise_std_dev: 1.5
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.12
+
+  high_speed_labeler:
+    description: "High-speed labeling machine simulation profile"
+    baseline:
+      rpm: 800
+      labels_per_min: 400
+      ambient_temp_c: 22.0
+    operating_limits:
+      max_rpm: 1000
+      max_temp_c: 60.0
+      warning_temp_c: 50.0
+      max_vibration_mms: 4.0
+      warning_vibration_mms: 1.8
+    thermal:
+      heat_buildup_rate: 0.05
+      cool_down_rate: 0.04
+      target_operating_temp_c: 42.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.1
+      - name: speed
+        unit: "RPM"
+        noise_std_dev: 1.5
+      - name: vibration
+        unit: "mm/s"
+        noise_std_dev: 0.03
+
+  rotary_capper:
+    description: "Rotary capping machine simulation profile"
+    baseline:
+      rpm: 600
+      caps_per_min: 350
+      torque_nm: 2.5
+    operating_limits:
+      max_rpm: 800
+      max_temp_c: 65.0
+      warning_temp_c: 55.0
+      max_vibration_mms: 5.0
+      warning_vibration_mms: 2.2
+    thermal:
+      heat_buildup_rate: 0.06
+      cool_down_rate: 0.03
+      target_operating_temp_c: 48.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.12
+      - name: torque
+        unit: "Nm"
+        baseline: 2.5
+        noise_std_dev: 0.05
+      - name: speed
+        unit: "RPM"
+        noise_std_dev: 1.0
+
+  horizontal_cartoner:
+    description: "Horizontal cartoning machine simulation profile"
+    baseline:
+      cycles_per_min: 80
+      cartons_per_min: 160
+      ambient_temp_c: 22.0
+    operating_limits:
+      max_cycles_per_min: 100
+      max_temp_c: 55.0
+      warning_temp_c: 45.0
+      max_vibration_mms: 4.5
+      warning_vibration_mms: 2.0
+    thermal:
+      heat_buildup_rate: 0.04
+      cool_down_rate: 0.03
+      target_operating_temp_c: 40.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.1
+      - name: speed
+        unit: "CPM"
+        noise_std_dev: 1.0
+      - name: vibration
+        unit: "mm/s"
+        noise_std_dev: 0.04
+
+  # ═══════════════════════════════════════════════════════════════
+  # ASSEMBLY - Robotics & Welding
+  # ═══════════════════════════════════════════════════════════════
+  six_axis_robot:
+    description: "6-axis industrial robotic arm simulation profile"
+    baseline:
+      joint_speed_rpm: 120
+      payload_kg: 165
+      ambient_temp_c: 25.0
+    operating_limits:
+      max_joint_speed_rpm: 180
+      max_temp_c: 70.0
+      warning_temp_c: 60.0
+      max_vibration_mms: 3.0
+      warning_vibration_mms: 1.5
+    thermal:
+      heat_buildup_rate: 0.07
+      cool_down_rate: 0.04
+      target_operating_temp_c: 50.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.15
+      - name: joint_1_position
+        unit: "deg"
+        baseline: 0.0
+        noise_std_dev: 0.1
+      - name: joint_2_position
+        unit: "deg"
+        baseline: -45.0
+        noise_std_dev: 0.1
+      - name: current_draw
+        unit: "A"
+        baseline: 12.0
+        noise_std_dev: 0.3
+      - name: vibration
+        unit: "mm/s"
+        noise_std_dev: 0.02
+
+  laser_welder:
+    description: "Laser welding station simulation profile"
+    baseline:
+      laser_power_kw: 4.0
+      feed_rate_mm_s: 25.0
+      ambient_temp_c: 22.0
+    operating_limits:
+      max_laser_power_kw: 6.0
+      max_temp_c: 80.0
+      warning_temp_c: 70.0
+      max_vibration_mms: 2.0
+      warning_vibration_mms: 1.0
+    thermal:
+      heat_buildup_rate: 0.1
+      cool_down_rate: 0.02
+      target_operating_temp_c: 55.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.2
+      - name: laser_power
+        unit: "kW"
+        baseline: 4.0
+        noise_std_dev: 0.05
+      - name: feed_rate
+        unit: "mm/s"
+        baseline: 25.0
+        noise_std_dev: 0.3
+      - name: coolant_temp
+        unit: "°C"
+        baseline: 28.0
+        noise_std_dev: 0.1
+
+  belt_conveyor:
+    description: "Belt conveyor system simulation profile"
+    baseline:
+      belt_speed_m_s: 1.5
+      motor_rpm: 1750
+      ambient_temp_c: 25.0
+    operating_limits:
+      max_belt_speed_m_s: 2.5
+      max_temp_c: 65.0
+      warning_temp_c: 55.0
+      max_vibration_mms: 4.0
+      warning_vibration_mms: 2.0
+    thermal:
+      heat_buildup_rate: 0.03
+      cool_down_rate: 0.05
+      target_operating_temp_c: 40.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.1
+      - name: belt_speed
+        unit: "m/s"
+        baseline: 1.5
+        noise_std_dev: 0.02
+      - name: motor_current
+        unit: "A"
+        baseline: 8.5
+        noise_std_dev: 0.15
+      - name: vibration
+        unit: "mm/s"
+        noise_std_dev: 0.04
+
+  machine_vision:
+    description: "Machine vision inspection system simulation profile"
+    baseline:
+      inspection_rate_per_min: 200
+      ambient_temp_c: 22.0
+    operating_limits:
+      max_temp_c: 50.0
+      warning_temp_c: 42.0
+    thermal:
+      heat_buildup_rate: 0.02
+      cool_down_rate: 0.06
+      target_operating_temp_c: 35.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.08
+      - name: inspection_rate
+        unit: "units/min"
+        baseline: 200.0
+        noise_std_dev: 2.0
+      - name: reject_rate
+        unit: "%"
+        baseline: 1.2
+        noise_std_dev: 0.1
+
+  # ═══════════════════════════════════════════════════════════════
+  # WAREHOUSE - Logistics & Storage
+  # ═══════════════════════════════════════════════════════════════
+  automated_stacker:
+    description: "Automated stacker crane simulation profile"
+    baseline:
+      travel_speed_m_s: 3.0
+      lift_speed_m_s: 1.0
+      ambient_temp_c: 20.0
+    operating_limits:
+      max_travel_speed_m_s: 5.0
+      max_temp_c: 55.0
+      warning_temp_c: 45.0
+      max_vibration_mms: 3.5
+      warning_vibration_mms: 1.5
+    thermal:
+      heat_buildup_rate: 0.04
+      cool_down_rate: 0.04
+      target_operating_temp_c: 38.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.1
+      - name: travel_speed
+        unit: "m/s"
+        baseline: 3.0
+        noise_std_dev: 0.05
+      - name: lift_position
+        unit: "m"
+        baseline: 5.0
+        noise_std_dev: 0.02
+      - name: motor_current
+        unit: "A"
+        baseline: 15.0
+        noise_std_dev: 0.2
+
+  pallet_wrapper:
+    description: "Automatic pallet wrapping machine simulation profile"
+    baseline:
+      turntable_rpm: 12
+      film_tension_n: 50
+      ambient_temp_c: 22.0
+    operating_limits:
+      max_turntable_rpm: 18
+      max_temp_c: 50.0
+      warning_temp_c: 42.0
+      max_vibration_mms: 3.0
+      warning_vibration_mms: 1.5
+    thermal:
+      heat_buildup_rate: 0.03
+      cool_down_rate: 0.05
+      target_operating_temp_c: 35.0
+    sensors:
+      - name: temperature
+        unit: "°C"
+        noise_std_dev: 0.1
+      - name: turntable_speed
+        unit: "RPM"
+        baseline: 12.0
+        noise_std_dev: 0.2
+      - name: film_tension
+        unit: "N"
+        baseline: 50.0
+        noise_std_dev: 0.5
+      - name: wraps_per_pallet
+        unit: "count"
+        baseline: 25.0
+        noise_std_dev: 0.3
