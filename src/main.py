@@ -493,7 +493,7 @@ async def main():
     app = create_app(asset_registry=engine.assets, simulator_engine=engine)
 
     # 8. Run engine and API server concurrently
-    api_host = os.environ.get("API_HOST", "0.0.0.0")
+    api_host = os.environ.get("API_HOST", "127.0.0.1")
     api_port = int(os.environ.get("API_PORT", "8000"))
 
     logger.info("Starting API server on %s:%s", api_host, api_port)
