@@ -87,9 +87,9 @@ class MqttPublisher:
             self._client.username_pw_set(self.username, self.password)
 
         # Attach event handlers
-        self._client.on_connect = self._on_connect
-        self._client.on_disconnect = self._on_disconnect
-        self._client.on_publish = self._on_publish
+        self._client.on_connect = self._on_connect  # type: ignore[assignment]
+        self._client.on_disconnect = self._on_disconnect  # type: ignore[assignment]
+        self._client.on_publish = self._on_publish  # type: ignore[assignment]
 
         # Connection state: use threading.Event for reliable cross-thread
         # signaling from paho's network thread into asyncio.
