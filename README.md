@@ -4,7 +4,13 @@ An open-source, configurable telemetry simulator and JSON Schema specification e
 
 [![UNS Simulator CI](https://github.com/nimish-nirmal/unified-namespace-schemas/actions/workflows/ci.yml/badge.svg)](https://github.com/nimish-nirmal/unified-namespace-schemas/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-green.svg)](https://fastapi.tiangolo.com/)
+[![MQTT](https://img.shields.io/badge/MQTT-3.1.1-orange.svg)](https://mqtt.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)](https://www.docker.com/)
+[![JSON Schema](https://img.shields.io/badge/JSON_Schema-Draft_2020--12-red.svg)](https://json-schema.org/)
+[![ISA-95](https://img.shields.io/badge/ISA--95-Compliant-purple.svg)](https://www.isa.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 
 ---
 
