@@ -20,6 +20,8 @@ ABC/Plant-01/Utilities/CoolingSystem/PumpStation-A/PUMP-101/state
 ABC/Plant-01/Utilities/CoolingSystem/PumpStation-A/PUMP-101/edge/temperature
 ABC/Plant-01/Utilities/CoolingSystem/PumpStation-A/PUMP-101/edge/vibration
 ABC/Plant-01/Utilities/CoolingSystem/PumpStation-A/PUMP-101/alert
+legacy/PUMP-101/modbus/temperature
+legacy/PUMP-101/opcua/temperature
 ```
 
 ---
@@ -142,7 +144,7 @@ enterprise: ABC
 
 ### 8. Message Type (`{message_type}`)
 
-**Values:** `asset`, `state`, `edge`, `alert`
+**Values:** `asset`, `state`, `edge`, `alert`, `legacy`
 
 **Purpose:** Classify the type of message
 
@@ -152,6 +154,7 @@ enterprise: ABC
 | `state` | State transition event | No | On state change |
 | `edge` | Sensor telemetry reading | No | Every tick (1Hz) |
 | `alert` | Alert/fault notification | No | On threshold violation |
+| `legacy` | Legacy protocol data (Modbus TCP, OPC-UA) — flat topics, not ISA-95 | No | Every tick (1Hz) |
 
 ---
 
@@ -278,6 +281,74 @@ enterprise: ABC
 
 ---
 
+### Legacy Protocol Data (`legacy`)
+
+**Topic:** `legacy/{asset_id}/{protocol}/{sensor_name}`
+
+**When:** Every tick (1Hz) for RUNNING assets
+
+**Retained:** No
+
+**Protocols:** `modbus` (Modbus TCP registers), `opcua` (OPC-UA node IDs)
+
+**Note:** Legacy topics are **flat** — they do NOT follow the ISA-95 hierarchy. They are classified as `legacy` (not `isa95`) by the uns-sentinel-explorer. The `TOPIC_PREFIX` does NOT apply to legacy topics.
+
+**Payload Example (Modbus TCP):**
+```json
+{
+  "timestamp": "2026-07-24T14:30:00Z",
+  "asset_id": "PUMP-101",
+  "protocol": "modbus_tcp",
+  "sensor_name": "temperature",
+  "value": 62.3,
+  "unit": "°C",
+  "quality": "GOOD",
+  "protocol_address": {
+    "modbus": {
+      "unit_id": 34,
+      "register": 40001,
+      "function_code": 4,
+      "data_type": "float32",
+      "scale_factor": 10.0
+    }
+  },
+  "metadata": {
+    "gateway": "legacy-modbus-gateway-01",
+    "read_timestamp": "2026-07-24T14:30:00Z",
+    "bridge_timestamp": "2026-07-24T14:30:00Z"
+  }
+}
+```
+
+**Payload Example (OPC-UA):**
+```json
+{
+  "timestamp": "2026-07-24T14:30:00Z",
+  "asset_id": "PUMP-101",
+  "protocol": "opc_ua",
+  "sensor_name": "temperature",
+  "value": 62.3,
+  "unit": "°C",
+  "quality": "GOOD",
+  "protocol_address": {
+    "opc_ua": {
+      "namespace": 2,
+      "node_id": "ns=2;s=PUMP-101/temperature",
+      "data_type": "Double"
+    }
+  },
+  "metadata": {
+    "gateway": "legacy-opcua-server-01",
+    "read_timestamp": "2026-07-24T14:30:00Z",
+    "bridge_timestamp": "2026-07-24T14:30:00Z"
+  }
+}
+```
+
+**Use Case:** Legacy system integration, simulating data from PLCs, SCADA, MES/ERP systems bridged into UNS
+
+---
+
 ## Topic Resolution
 
 Topics are resolved dynamically by the Topology Engine:
@@ -302,6 +373,14 @@ topic = tree.resolve_topic("PUMP-101", "edge", sensor_name="temperature")
 # Alert
 topic = tree.resolve_topic("PUMP-101", "alert")
 # Returns: "ABC/Plant-01/Utilities/CoolingSystem/PumpStation-A/PUMP-101/alert"
+
+# Legacy Modbus TCP (flat topic, no ISA-95 hierarchy)
+topic = tree.resolve_legacy_topic("PUMP-101", "temperature", protocol="modbus")
+# Returns: "legacy/PUMP-101/modbus/temperature"
+
+# Legacy OPC-UA (flat topic, no ISA-95 hierarchy)
+topic = tree.resolve_legacy_topic("PUMP-101", "temperature", protocol="opcua")
+# Returns: "legacy/PUMP-101/opcua/temperature"
 ```
 
 ---

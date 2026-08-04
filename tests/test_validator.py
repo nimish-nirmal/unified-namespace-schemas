@@ -29,9 +29,9 @@ class TestSchemaValidatorInit:
     """Tests for SchemaValidator initialization."""
 
     def test_all_schemas_loaded(self, validator):
-        """All 4 schemas should be loaded by default."""
+        """All 5 schemas should be loaded by default."""
         loaded = validator.get_loaded_schemas()
-        assert sorted(loaded) == sorted(["asset", "state", "edge", "alert"])
+        assert sorted(loaded) == sorted(["asset", "state", "edge", "alert", "legacy"])
 
 
 # ---------- State Schema Validation ----------

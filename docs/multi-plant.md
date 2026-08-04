@@ -13,9 +13,10 @@ The simulator is designed to run **one plant per instance**. To run multiple pla
 2. Run the same `python -m src.main` command in separate terminals
 3. Pass `CONFIG_PATH` on the command line for Plant-02+
 
-**Topic format:** `{enterprise}/{site}/{asset_id}/{message_type}[/{sensor_name}]`
-- Plant-01: `ABC/Plant-01/PUMP-101/edge/temperature`
-- Plant-02: `ABC/Plant-02/FILLER-201/edge/fill_pressure`
+**Topic format:** `{prefix}/{enterprise}/{site}/{area}/{line}/{cell}/{asset_id}/{message_type}[/{sensor_name}]`
+- Plant-01: `ABC/Plant-01/Utilities/CoolingSystem/PumpStation-A/PUMP-101/edge/temperature`
+- Plant-02: `ABC/Plant-02/Utilities/CoolingSystem/PumpStation-A/PUMP-201/edge/temperature`
+- Legacy (flat, no prefix): `legacy/PUMP-101/modbus/temperature`
 
 ---
 
@@ -135,14 +136,14 @@ areas:
 ```bash
 python -m src.main
 # Uses default: config/plant_topology.yaml
-# Topics: ABC/Plant-01/PUMP-101/edge/temperature
+# Topics: ABC/Plant-01/Utilities/CoolingSystem/PumpStation-A/PUMP-101/edge/temperature
 ```
 
 **Terminal 2 — Plant-02:**
 ```bash
 CONFIG_PATH=config/plant_topology_plant02.yaml API_PORT=8001 python -m src.main
 # Uses: config/plant_topology_plant02.yaml
-# Topics: ABC/Plant-02/FILLER-201/edge/fill_pressure
+# Topics: ABC/Plant-02/Utilities/CoolingSystem/PumpStation-A/PUMP-201/edge/temperature
 ```
 
 **That's it!** Same script, different configs, separate topics.
@@ -193,25 +194,33 @@ services:
 
 ## Topic Structure
 
-Topics include enterprise and site from the YAML config:
+Topics include the full ISA-95 hierarchy (enterprise, site, area, line, cell) from the YAML config:
 
 **Plant-01** (`config/plant_topology.yaml` with `enterprise: ABC`, `site: Plant-01`):
 ```
-ABC/Plant-01/PUMP-101/asset
-ABC/Plant-01/PUMP-101/state
-ABC/Plant-01/PUMP-101/edge/temperature
-ABC/Plant-01/FILLER-01/edge/fill_pressure
+ABC/Plant-01/Utilities/CoolingSystem/PumpStation-A/PUMP-101/asset
+ABC/Plant-01/Utilities/CoolingSystem/PumpStation-A/PUMP-101/state
+ABC/Plant-01/Utilities/CoolingSystem/PumpStation-A/PUMP-101/edge/temperature
+ABC/Plant-01/Packaging/BottlingLine-1/FillingCell/FILLER-01/edge/fill_pressure
 ```
 
 **Plant-02** (`config/plant_topology_plant02.yaml` with `enterprise: ABC`, `site: Plant-02`):
 ```
-ABC/Plant-02/PUMP-201/asset
-ABC/Plant-02/PUMP-201/state
-ABC/Plant-02/PUMP-201/edge/temperature
-ABC/Plant-02/FILLER-201/edge/fill_pressure
+ABC/Plant-02/Utilities/CoolingSystem/PumpStation-A/PUMP-201/asset
+ABC/Plant-02/Utilities/CoolingSystem/PumpStation-A/PUMP-201/state
+ABC/Plant-02/Utilities/CoolingSystem/PumpStation-A/PUMP-201/edge/temperature
+ABC/Plant-02/Packaging/BottlingLine-1/FillingCell/FILLER-201/edge/fill_pressure
 ```
 
-**Format:** `{enterprise}/{site}/{asset_id}/{message_type}[/{sensor_name}]`
+**Format:** `{prefix}/{enterprise}/{site}/{area}/{line}/{cell}/{asset_id}/{message_type}[/{sensor_name}]`
+
+The `{prefix}` is set via `TOPIC_PREFIX` (e.g., `ABC`). If unset, the enterprise name from the YAML config is used as the prefix.
+
+**Legacy topics** use a flat format that does NOT include the prefix or ISA-95 hierarchy:
+```
+legacy/{asset_id}/{protocol}/{sensor_name}
+```
+Example: `legacy/PUMP-101/modbus/temperature`
 
 ---
 

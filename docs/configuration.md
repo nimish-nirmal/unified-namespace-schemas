@@ -31,7 +31,8 @@ Create a `.env` file in the project root (or set these in your shell):
 | `MQTT_CLIENT_ID` | `uns-simulator` | Unique client identifier |
 | `MQTT_KEEPALIVE` | `60` | Keepalive interval in seconds |
 | `MQTT_RETAIN` | `false` | Set to `true` to publish all messages with MQTT retain flag |
-| `TOPIC_PREFIX` | `Plant` | First segment of all MQTT topics |
+| `TOPIC_PREFIX` | `Plant` | First segment of all ISA-95 MQTT topics |
+| `LEGACY_TOPIC_PREFIX` | `legacy` | Prefix for flat legacy protocol topics (Modbus TCP, OPC-UA) |
 
 ### REST API Configuration
 

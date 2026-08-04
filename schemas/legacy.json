@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/your-org/unified-namespace-schemas/main/schemas/legacy.json",
+  "title": "UNSLegacyProtocolPayload",
+  "description": "Standardized schema for legacy industrial protocol data bridged into the Unified Namespace (Modbus TCP, OPC-UA)",
+  "type": "object",
+  "required": [
+    "timestamp",
+    "asset_id",
+    "protocol",
+    "sensor_name",
+    "value",
+    "unit",
+    "quality"
+  ],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO-8601 UTC timestamp of measurement"
+    },
+    "asset_id": {
+      "type": "string",
+      "description": "Unique identifier for the source asset"
+    },
+    "protocol": {
+      "type": "string",
+      "enum": ["modbus_tcp", "opc_ua"],
+      "description": "Legacy industrial protocol used to read the value"
+    },
+    "sensor_name": {
+      "type": "string",
+      "description": "Logical sensor name (e.g., temperature, vibration, pressure)"
+    },
+    "value": {
+      "type": "number",
+      "description": "Numerical value read from legacy protocol"
+    },
+    "unit": {
+      "type": "string",
+      "description": "Engineering unit of measurement"
+    },
+    "quality": {
+      "type": "string",
+      "enum": ["GOOD", "UNCERTAIN", "BAD"],
+      "default": "GOOD",
+      "description": "OPC UA-style data quality flag"
+    },
+    "protocol_address": {
+      "type": "object",
+      "description": "Protocol-specific addressing information",
+      "properties": {
+        "modbus": {
+          "type": "object",
+          "description": "Modbus TCP addressing details",
+          "properties": {
+            "unit_id": { "type": "integer", "description": "Modbus slave/unit identifier" },
+            "register": { "type": "integer", "description": "Holding register address (e.g., 40001)" },
+            "function_code": { "type": "integer", "enum": [3, 4, 6, 16], "description": "Modbus function code used" },
+            "data_type": { "type": "string", "enum": ["int16", "uint16", "int32", "uint32", "float32", "float64"], "description": "Register data type" },
+            "scale_factor": { "type": "number", "description": "Scaling multiplier applied to raw register value" }
+          },
+          "required": ["unit_id", "register"],
+          "additionalProperties": false
+        },
+        "opc_ua": {
+          "type": "object",
+          "description": "OPC-UA addressing details",
+          "properties": {
+            "namespace": { "type": "integer", "description": "OPC-UA namespace index" },
+            "node_id": { "type": "string", "description": "OPC-UA node identifier (e.g., ns=2;s=PUMP-101/temperature)" },
+            "data_type": { "type": "string", "enum": ["Double", "Float", "Int16", "UInt16", "Int32", "UInt32", "Int64", "UInt64", "Boolean", "String"], "description": "OPC-UA data type" }
+          },
+          "required": ["namespace", "node_id"],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional context (gateway, bridge, timestamps)",
+      "properties": {
+        "gateway": { "type": "string", "description": "Legacy gateway/bridge identifier" },
+        "read_timestamp": { "type": "string", "format": "date-time", "description": "Timestamp of the legacy protocol read" },
+        "bridge_timestamp": { "type": "string", "format": "date-time", "description": "Timestamp when the UNS bridge published the value" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

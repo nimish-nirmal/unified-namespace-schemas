@@ -194,23 +194,34 @@ class TestTopologyTree:
 
     def test_resolve_topic_state(self, topology_tree):
         topic = topology_tree.resolve_topic("PUMP-001", "state")
-        assert topic == "TestEnterprise/TestSite/PUMP-001/state"
+        assert topic == "TestEnterprise/TestSite/Area-01/Line-01/Cell-01/PUMP-001/state"
 
     def test_resolve_topic_edge(self, topology_tree):
         topic = topology_tree.resolve_topic("PUMP-001", "edge", sensor_name="temperature")
-        assert topic == "TestEnterprise/TestSite/PUMP-001/edge/temperature"
+        assert topic == "TestEnterprise/TestSite/Area-01/Line-01/Cell-01/PUMP-001/edge/temperature"
 
     def test_resolve_topic_edge_without_sensor(self, topology_tree):
         topic = topology_tree.resolve_topic("PUMP-001", "edge")
-        assert topic == "TestEnterprise/TestSite/PUMP-001/edge"
+        assert topic == "TestEnterprise/TestSite/Area-01/Line-01/Cell-01/PUMP-001/edge"
 
     def test_resolve_topic_alert(self, topology_tree):
         topic = topology_tree.resolve_topic("PUMP-001", "alert")
-        assert topic == "TestEnterprise/TestSite/PUMP-001/alert"
+        assert topic == "TestEnterprise/TestSite/Area-01/Line-01/Cell-01/PUMP-001/alert"
 
     def test_resolve_topic_asset(self, topology_tree):
         topic = topology_tree.resolve_topic("PUMP-001", "asset")
-        assert topic == "TestEnterprise/TestSite/PUMP-001/asset"
+        assert topic == "TestEnterprise/TestSite/Area-01/Line-01/Cell-01/PUMP-001/asset"
+
+    def test_resolve_topic_fan_hierarchy(self, topology_tree):
+        """Assets in different cells should resolve to their own hierarchy path."""
+        topic = topology_tree.resolve_topic("FAN-001", "edge", sensor_name="speed")
+        assert topic == "TestEnterprise/TestSite/Area-01/Line-01/Cell-02/FAN-001/edge/speed"
+
+    def test_resolve_topic_with_prefix(self, topology_tree, monkeypatch):
+        """When TOPIC_PREFIX is set, it is prepended to the full hierarchy."""
+        monkeypatch.setenv("TOPIC_PREFIX", "UNSServer")
+        topic = topology_tree.resolve_topic("PUMP-001", "state")
+        assert topic == "UNSServer/TestEnterprise/TestSite/Area-01/Line-01/Cell-01/PUMP-001/state"
 
     def test_resolve_topic_unknown_asset(self, topology_tree):
         topic = topology_tree.resolve_topic("UNKNOWN", "state")

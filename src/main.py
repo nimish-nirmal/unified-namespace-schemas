@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.engine.topology import load_topology, TopologyTree, AssetNode
 from src.engine.physics import load_physics_profiles, PhysicsInstance
 from src.engine.state_machine import StateMachine, AssetState
+from src.engine.legacy_protocol import LegacyProtocolSimulator
 from src.formatters.validator import SchemaValidator
 from src.publishers.mqtt_client import MqttPublisher
 from src.api.server import create_app
@@ -76,6 +77,13 @@ class SimulatorEngine:
 
         # Runtime registries: asset_id -> { state_machine, physics, node }
         self.assets: Dict[str, Dict[str, Any]] = {}
+
+        # Legacy protocol simulator (Modbus TCP, OPC-UA bridging)
+        self.legacy_simulator = LegacyProtocolSimulator(
+            topology=topology,
+            validator=validator,
+            mqtt=mqtt,
+        )
 
         # Shutdown flag
         self._shutdown = asyncio.Event()
@@ -280,6 +288,9 @@ class SimulatorEngine:
             )
             if topic:
                 await self.mqtt.publish(topic, payload)
+
+        # Publish legacy protocol reads (Modbus TCP, OPC-UA) for this asset
+        await self.legacy_simulator.publish_legacy_readings(node, sensor_readings)
 
         # Check for threshold violations and publish alerts
         await self._check_thresholds(asset_id, physics, node)

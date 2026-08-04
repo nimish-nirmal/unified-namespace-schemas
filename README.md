@@ -164,6 +164,7 @@ Messages are published to topics following the ISA-95 hierarchy. The first segme
 | `state` | state.json | Operational state transition event | No |
 | `edge` | edge.json | Per-sensor telemetry reading | No |
 | `alert` | alert.json | Alert and fault notification | No |
+| `legacy` | legacy.json | Legacy protocol data (Modbus TCP registers, OPC-UA node IDs) | No |
 
 ---
 

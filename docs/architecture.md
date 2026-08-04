@@ -23,6 +23,7 @@ graph TB
             VAL[Schema Validator<br/>JSON Schema]
             MQTT[MQTT Publisher<br/>paho-mqtt, QoS 0/1]
             API[REST API<br/>FastAPI]
+            LEGACY[Legacy Protocol Simulator<br/>Modbus TCP, OPC-UA]
         end
         
         TOPO --> ENGINE
@@ -31,6 +32,8 @@ graph TB
         ENGINE --> VAL
         ENGINE --> MQTT
         ENGINE --> API
+        ENGINE --> LEGACY
+        LEGACY --> MQTT
     end
     
     MQTT -->|MQTT Publish| BROKER[MQTT Broker<br/>EMQX/Mosquitto]
@@ -111,12 +114,14 @@ graph TB
 
 **Outputs:**
 - MQTT messages (birth certificates, state transitions, edge telemetry, alerts)
+- Legacy protocol messages (Modbus TCP, OPC-UA)
 
 **Interactions:**
 - Coordinates all other components
 - Runs main tick loop at 1Hz
 - Publishes to MQTT via `MqttPublisher`
 - Validates payloads via `SchemaValidator`
+- Publishes legacy protocol data via `LegacyProtocolSimulator`
 
 ---
 
@@ -153,6 +158,27 @@ graph TB
 - Used by `SimulatorEngine` for all MQTT publishes
 - Auto-reconnects on connection loss
 - Signals connection state via `threading.Event`
+
+---
+
+### 6b. Legacy Protocol Simulator
+
+**Responsibility:** Simulate data from legacy industrial systems (PLCs, SCADA, OPC-UA servers) bridged into UNS.
+
+**Inputs:**
+- Physics sensor readings
+- Asset topology context
+
+**Outputs:**
+- Modbus TCP register mappings (unit_id, register, function_code, data_type, scale_factor)
+- OPC-UA node identifiers (ns, node_id, data_type)
+- Validated legacy payloads published to `.../legacy/{protocol}/{sensor_name}`
+
+**Interactions:**
+- Used by `SimulatorEngine` on every tick for RUNNING assets
+- Reads sensor values from `PhysicsInstance`
+- Validates payloads against `legacy.json` schema
+- Publishes via `MqttPublisher`
 
 ---
 
@@ -297,6 +323,19 @@ Topic: {prefix}/{site}/{area}/{line}/{cell}/{asset_id}/edge/{sensor_name}
 
 ```
 Topic: {prefix}/{site}/{area}/{line}/{cell}/{asset_id}/alert
+```
+
+---
+
+### Legacy Protocol (`legacy`)
+
+**When:** Every tick (1Hz) for RUNNING assets  
+**Retained:** No  
+**Content:** Protocol address mapping, sensor value, gateway metadata
+
+```
+Topic: {prefix}/{site}/{area}/{line}/{cell}/{asset_id}/legacy/{protocol}/{sensor_name}
+Protocols: modbus, opcua
 ```
 
 ---

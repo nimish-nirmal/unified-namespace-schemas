@@ -32,6 +32,7 @@ AVAILABLE_SCHEMAS = {
     "state": "state.json",
     "edge": "edge.json",
     "alert": "alert.json",
+    "legacy": "legacy.json",
 }
 
 

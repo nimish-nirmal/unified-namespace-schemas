@@ -277,12 +277,64 @@ class MqttPublisher:
         return await self.publish(topic, asset_data, retain=True)
 
     def stop(self) -> None:
-        """Gracefully stop the MQTT client."""
+        """Gracefully stop the MQTT client without hanging on shutdown.
+
+        The paho network thread can be blocked on a socket read, a TCP connect,
+        or the reconnection back-off. Running the blocking stop operations in a
+        dedicated thread with a hard timeout guarantees shutdown always returns
+        promptly, even if the broker or socket is unresponsive.
+        """
         logger.info("Stopping MQTT publisher")
         self._stopped = True
-        self._client.loop_stop()
-        self._client.disconnect()
         self._connected_event.clear()
+
+        # Attempt to close the underlying socket immediately — unblocks the
+        # network thread if it is blocked on read()/write().
+        if hasattr(self._client, "_sock_close"):
+            try:
+                self._client._sock_close()
+            except Exception as exc:
+                logger.debug("Socket close during shutdown: %s", exc)
+        elif hasattr(self._client, "_sock"):
+            try:
+                sock = self._client._sock
+                if sock is not None:
+                    sock.close()
+            except Exception as exc:
+                logger.debug("Socket close during shutdown: %s", exc)
+
+        # Run the blocking paho teardown in a background thread with a hard
+        # timeout. loop_stop() can block indefinitely if the network thread is
+        # stuck on connect() or a read — we never want shutdown to hang.
+        def _blocking_stop() -> None:
+            # Stop the network loop.
+            try:
+                self._client.loop_stop(force=True)
+            except TypeError:
+                # Older paho-mqtt versions don't accept the force parameter
+                try:
+                    self._client.loop_stop()
+                except Exception as exc:
+                    logger.debug("Loop stop during shutdown: %s", exc)
+            except Exception as exc:
+                logger.debug("Loop stop during shutdown: %s", exc)
+
+            # Send DISCONNECT (best-effort; socket may already be closed).
+            try:
+                self._client.disconnect()
+            except Exception as exc:
+                logger.debug("Disconnect during shutdown: %s", exc)
+
+        stop_thread = threading.Thread(target=_blocking_stop, daemon=True)
+        stop_thread.start()
+        stop_thread.join(timeout=1.0)  # Hard 1s cap on MQTT shutdown
+
+        if stop_thread.is_alive():
+            logger.warning(
+                "MQTT teardown did not finish within 1s — forcing exit",
+            )
+        else:
+            logger.debug("MQTT teardown completed")
 
     @property
     def is_connected(self) -> bool:
