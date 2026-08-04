@@ -9,10 +9,6 @@ An open-source, configurable telemetry simulator and JSON Schema specification e
 [![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)](https://www.docker.com/)
 [![JSON Schema](https://img.shields.io/badge/JSON_Schema-Draft_2020--12-red.svg)](https://json-schema.org/)
 [![ISA-95](https://img.shields.io/badge/ISA--95-Compliant-purple.svg)](https://www.isa.org/)
-<<<<<<< HEAD
-=======
-[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-brightgreen.svg)](https://github.com/features/actions)
->>>>>>> 347060d (docs: add tech stack, compliance, and CI/CD badges to README)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 
